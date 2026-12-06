@@ -62,7 +62,7 @@ const seen=new Set(D.qs.map(x=>x.sg));
 list.forEach(q=>{q.sg=q.sg||sgq(q);if(seen.has(q.sg)){r.dup++;return}seen.add(q.sg);if(old.has(q.sg)){q.id=old.get(q.sg);r.rep++;old.delete(q.sg)}else r.new++;D.qs.push(q)});
 if(mode=='replace')r.del-=r.rep;
 r.fin=D.qs.length;r.g=sc.g;r.s=sc.s;r.c=sc.c||'';r.tm=Date.now();save();return r}
-function parse(txt){return txt.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{let q=[],o=[],a='',e='',m;
+function parse(txt){return txt.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{let q=[],o=[],a='',e='',m;
 b.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
 if(m=l.match(/^(?:پاسخ(?: صحیح)?|جواب)\s*[:：]\s*(.*)$/))a=m[1].trim();
 else if(m=l.match(/^(?:توضیح|تشریح|پاسخ تشریحی)\s*[:：]\s*(.*)$/))e=m[1].trim();
@@ -71,8 +71,8 @@ else if(o.length)o[o.length-1]+=' '+l;else q.push(l)});
 let t,A=a;const n=norm(a);
 if(o.length>=2){t='mc';let k=L.indexOf(a.replace(/[\s\)\.]/g,''));if(k<0){const d=parseInt(n);if(d>=1&&d<=o.length)k=d-1}if(k<0&&n)k=o.findIndex(x=>norm(x)==n);A=k>=0?k:''}
 else if(['صحیح','درست','غلط','نادرست'].includes(n)){t='tf';A=(n=='صحیح'||n=='درست')?'صحیح':'غلط'}
-else{t=/_{2,}|\.{4,}|…/.test(q.join(' '))?'bl':'sh';A=a}
-return{t,q:q.join(' ').replace(/^[\d۰-۹]+\s*[\.\-\)]\s*/,''),o,a:A,e,src:'ورود گروهی',miss:A===''}})}
+else{t=/_{2,}|\.{4,}|…/.test(q.join(' '))?'bl':a.split(/\s+/).length>4?'es':'sh';A=a}
+return{t,q:q.join(' ').replace(/^[\d۰-۹?؟]*\s*[\.\-–\)]\s*/,''),o,a:A,e,src:'ورود گروهی',miss:A===''}})}
 const dl=(name,obj)=>{const u=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 /* ---------- exam ---------- */
 function dueList(s){const bx=D.bx[s.id]||{},p=D.qs.filter(q=>q.g==s.g),n=D.cfg.n;let l=shf(p.filter(q=>bx[q.id]&&bx[q.id].due<=day())).slice(0,n);if(l.length<n)l=l.concat(shf(p.filter(q=>!bx[q.id])).slice(0,n-l.length));return l}
@@ -133,7 +133,7 @@ if(t=='mc'){const r=[1,2,3,4].map(i=>v('o'+i));a=+$('qam').value;if(!r[a])return
 else if(t=='tf')a=$('qat').value;
 else{a=v('qax');if(!a)return alert('پاسخ صحیح را بنویسید')}
 S.rep=addQs([mkq({t,q:v('qq'),o,a,e:v('qe'),src:v('qs')||'ورود دستی'},m)],'add',m);R();scrollTo(0,0)}
-function rd(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.bt=r.result;R()};r.readAsText(f)}
+function rd(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const b=new Uint8Array(r.result);let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1256').decode(b)}S.bt=t.replace(/^\uFEFF/,'');S.pv=null;R()};r.readAsArrayBuffer(f)}
 function commit(mode){const m=S.m;if(!m.s||!m.g)return alert('پایه و درس را بنویسید');const ok=S.pv.filter(x=>!x.miss);
 if(mode=='replace'&&!confirm('بانک این درس/فصل جایگزین می‌شود (سوابق آزمون حفظ می‌شود). ادامه؟'))return;
 const r=addQs(ok.map(x=>mkq(x,m)),mode,m);r.file=S.pv.length;r.nonans=S.pv.length-ok.length;S.rep=r;S.pv=null;S.bt='';R()}
