@@ -41,7 +41,7 @@ function save(){try{localStorage.setItem('azy',JSON.stringify(D))}catch(e){alert
 let D=load(),S={v:'home',m:{g:8,s:'',c:''}};
 const $=id=>document.getElementById(id);
 const me=()=>D.st.find(s=>s.id==S.u);
-function R(){$('app').innerHTML=V[S.v]();if(S.v=='exam')tick();if(S.v=='stu'&&$('xs'))fillCh()}
+function R(){$('app').innerHTML=V[S.v]();if(S.v=='exam')tick();if(S.v=='stu'&&$('xs'))fillCh();if(S.v=='par'&&$('qt'))qtype()}
 function go(v,x){S={...S,v,...x};R();scrollTo(0,0)}
 const back=()=>go(S.rb||'home');
 const hdr=(t,f="go('home')")=>`<div class=bar><h2>${esc(t)}</h2><button onclick="${f}">↩ بازگشت</button></div>`;
@@ -118,7 +118,7 @@ t.it.map((x,i)=>`<div class=box><div class="${x.ok===1?'ok':x.ok===null?'':'no'}
 par(){return `${hdr('بخش والدین')}${tabsH()}${V['p_'+S.t]()}`},
 p_bank(){const m=S.m,ql=D.qs.filter(q=>q.g==m.g&&(!m.s||q.s==m.s)&&(!m.c||q.c==m.c)),pv=S.pv;
 return `${repH(S.rep)}<div class=box><b>محدوده (برای افزودن، ورود گروهی و خروجی)</b><div class=row><input type=number placeholder="پایه" value="${m.g}" oninput="S.m.g=+this.value"><input list=sl placeholder="درس" value="${esc(m.s)}" oninput="S.m.s=this.value"><input placeholder="فصل / مبحث" value="${esc(m.c)}" oninput="S.m.c=this.value"></div><datalist id=sl>${SUBJ.map(s=>`<option>${s}</option>`).join('')}</datalist></div>
-<div class=box><b>افزودن یک سؤال</b><select id=qt><option value=mc>چهارگزینه‌ای</option><option value=tf>صحیح/غلط</option><option value=sh>پاسخ کوتاه</option><option value=bl>جای خالی</option><option value=es>تشریحی</option></select><textarea id=qq placeholder="متن سؤال"></textarea>${[1,2,3,4].map(i=>`<input id=o${i} placeholder="گزینه ${i}">`).join('')}<input id=qa placeholder="پاسخ صحیح (تستی: شماره گزینه ۱ تا ۴؛ صحیح/غلط: صحیح یا غلط)"><input id=qe placeholder="توضیح یا پاسخ تشریحی"><input id=qs placeholder="منبع"><button class=pri onclick="addOne()">افزودن</button></div>
+<div class=box><b>افزودن یک سؤال</b><label>نوع سؤال<select id=qt onchange="S.qt=this.value;qtype()">${[['mc','چهارگزینه‌ای'],['tf','صحیح / غلط'],['sh','پاسخ کوتاه'],['bl','جای خالی'],['es','تشریحی']].map(([k,n])=>`<option value=${k} ${S.qt==k?'selected':''}>${n}</option>`).join('')}</select></label><textarea id=qq placeholder="متن سؤال (برای جای خالی، محل خالی را با ___ یا ... نشان دهید)"></textarea><div id=fo>${[1,2,3,4].map(i=>`<input id=o${i} placeholder="گزینه ${i}">`).join('')}<label>گزینه صحیح<select id=qam>${[1,2,3,4].map(i=>`<option value=${i-1}>گزینه ${i}</option>`).join('')}</select></label></div><div id=ft><label>پاسخ صحیح<select id=qat><option>صحیح</option><option>غلط</option></select></label></div><div id=fx><label id=fxl>پاسخ صحیح<input id=qax></label></div><input id=qe placeholder="توضیح (اختیاری)"><input id=qs placeholder="منبع (اختیاری)"><button class=pri onclick="addOne()">افزودن</button></div>
 <div class=box><b>ورود گروهی (TXT / Markdown / متن چسبانده‌شده)</b><p class=sm>هر سؤال یک بلوک و بین بلوک‌ها یک خط خالی. گزینه‌ها: الف) ب) ج) د) — پاسخ: ب — توضیح: ... . سؤال بدون پاسخ وارد نمی‌شود.</p><input type=file accept=".txt,.md" onchange="rd(this)"><textarea id=bt oninput="S.bt=this.value">${esc(S.bt||'')}</textarea><button onclick="S.pv=parse(S.bt||'');R()">پیش‌نمایش</button>${pv?`<p>${pv.length} سؤال شناسایی شد؛ ${pv.filter(x=>x.miss).length} مورد بدون پاسخ.</p>${pv.slice(0,5).map(x=>`<div class="box ${x.miss?'no':''}">${esc(x.q)} ${x.miss?'(بدون پاسخ)':''}</div>`).join('')}<div class=row><button class=pri onclick="commit('add')">ثبت (افزودن، بدون حذف)</button><button onclick="commit('replace')">ثبت (جایگزینی همین درس/فصل)</button></div>`:''}</div>
 <div class=box><b>سؤال‌های این محدوده: ${ql.length}</b>${ql.slice(0,50).map(q=>`<div class=bar><span class=sm>${esc(q.q.slice(0,70))}</span><button onclick="delQ('${q.id}')">حذف</button></div>`).join('')}<button onclick="expBank()">خروجی بسته انتقال این محدوده</button></div>`},
 p_stu(){return D.st.map((s,i)=>`<div class=box><input value="${esc(s.name)}" onchange="D.st[${i}].name=this.value;save()"><div class=row><label>پایه<input type=number value="${s.g}" onchange="D.st[${i}].g=+this.value;save()"></label><label>رمز دانش‌آموز (اختیاری)<input value="${esc(s.pin)}" onchange="D.st[${i}].pin=this.value;save()"></label></div></div>`).join('')+`<div class=box><label>رمز والدین<input value="${esc(D.pin)}" onchange="if(this.value){D.pin=this.value;save()}"></label><label>تعداد سؤال تمرین روزانه<input type=number value="${D.cfg.n}" onchange="D.cfg.n=+this.value||10;save()"></label></div>`},
@@ -126,11 +126,13 @@ p_rep(){return `<div class=box><table><tr><th>دانش‌آموز</th><th>آزم
 p_bk(){return `<div class=box><b>پشتیبان کامل</b><p class=sm>آخرین پشتیبان: ${D.cfg.lb?fd(D.cfg.lb):'هرگز'}. اطلاعات فقط روی همین دستگاه ذخیره است؛ هفته‌ای یک بار فایل بگیرید.</p><button class=pri onclick="dl('azmonyar-backup-'+day()+'.json',{k:'full',...D});D.cfg.lb=Date.now();save();R()">دانلود پشتیبان کامل</button></div><div class=box><b>ورود فایل (پشتیبان کامل، بسته بانک سؤال یا بسته نتیجه)</b><select id=im><option value=add>بانک سؤال: افزودن (حذف‌نشدن، بدون تکرار)</option><option value=replace>بانک سؤال: جایگزینی همان درس/فصل</option></select><input type=file accept=".json" onchange="imp(this)"></div>${repH(S.rep)}`}};
 /* ---------- actions ---------- */
 function doSetup(){const ns=D.st.map((s,i)=>$('sn'+i).value.trim());if(ns.some(x=>!x))return alert('نام هر سه دانش‌آموز را بنویسید');const p=$('sp').value.trim();if(!p)return alert('یک رمز برای والدین بنویسید');D.st.forEach((s,i)=>{s.name=ns[i];s.g=+$('sg'+i).value||8});D.pin=p;D.cfg.setup=1;save();go('home')}
-function addOne(){const v=id=>$(id).value.trim(),m=S.m;if(!m.s||!m.g)return alert('پایه و درس را بنویسید');const t=v('qt');let o=[],a=v('qa');
-if(!v('qq')||!a)return alert('متن سؤال و پاسخ لازم است');
-if(t=='mc'){o=[1,2,3,4].map(i=>v('o'+i)).filter(Boolean);a=parseInt(norm(a))-1;if(!(a>=0&&a<o.length))return alert('شماره گزینه صحیح را درست بنویسید')}
-if(t=='tf')a=norm(a)=='صحیح'||norm(a)=='درست'?'صحیح':'غلط';
-S.rep=addQs([mkq({t,q:v('qq'),o,a,e:v('qe'),src:v('qs')||'ورود دستی'},m)],'add',m);R()}
+function qtype(){const t=$('qt').value;$('fo').style.display=t=='mc'?'':'none';$('ft').style.display=t=='tf'?'':'none';$('fx').style.display=t=='mc'||t=='tf'?'none':'';$('fxl').firstChild.textContent=t=='es'?'پاسخ نمونه (تشریحی)':t=='bl'?'پاسخ جای خالی (چند پاسخ درست را با | جدا کنید)':'پاسخ صحیح'}
+function addOne(){const v=id=>$(id).value.trim(),m=S.m;if(!m.s||!m.g)return alert('پایه و درس را بنویسید');const t=v('qt');let o=[],a;
+if(!v('qq'))return alert('متن سؤال را بنویسید');
+if(t=='mc'){const r=[1,2,3,4].map(i=>v('o'+i));a=+$('qam').value;if(!r[a])return alert('گزینه‌ای که صحیح انتخاب کرده‌اید خالی است');o=r.filter(Boolean);if(o.length<2)return alert('حداقل دو گزینه بنویسید');a=o.indexOf(r[a])}
+else if(t=='tf')a=$('qat').value;
+else{a=v('qax');if(!a)return alert('پاسخ صحیح را بنویسید')}
+S.rep=addQs([mkq({t,q:v('qq'),o,a,e:v('qe'),src:v('qs')||'ورود دستی'},m)],'add',m);R();scrollTo(0,0)}
 function rd(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.bt=r.result;R()};r.readAsText(f)}
 function commit(mode){const m=S.m;if(!m.s||!m.g)return alert('پایه و درس را بنویسید');const ok=S.pv.filter(x=>!x.miss);
 if(mode=='replace'&&!confirm('بانک این درس/فصل جایگزین می‌شود (سوابق آزمون حفظ می‌شود). ادامه؟'))return;
